@@ -9,3 +9,6 @@ Optional structured choices and numeric ranges only; no free text, location, ser
 
 ## Repeated exports
 Choose an optional end date/time in your browser's local timezone (converted to UTC). Local history records downloaded packages, not delivery, and retains up to 200 periods. Overlap with previously downloaded profiles requires explicit confirmation. Absolute dates remain local and are not included in the ZIP. No automatic sending.
+
+## Backup heater status (0.1.4)
+`binary_sensor.openamber_verwarmingselement` can be suggested as `buh_active`. Confirm this is the reported heater-active state. Optional in all profiles, separate from metered BUH watts. VFM excludes any active or missing status in the steady-state window when mapped; the existing independent power-meter requirement remains unchanged. Other selected profiles include the status as 0/1/blank relative-time measurements.

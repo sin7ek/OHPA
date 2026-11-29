@@ -39,3 +39,5 @@ Het minimum is 30 geschikte minuten per installatie. Richt je voor een eerste bi
 Controleer het opgeslagen CSV en stuur alleen dat bestand via de afgesproken privéroute. Het bevat technische meetwaarden, een willekeurig installatie-ID en relatieve minuten. Gebruik voor herhaalde exports dezelfde lokale exportmap zodat het installatie-ID gelijk blijft. Het verborgen bestand `.installation-id` is alleen voor lokaal gebruik. Exporteer een installatie bij voorkeur steeds via dezelfde tool, zodat de ontvanger die als één installatie kan tellen.
 
 De module bewaart het toegangstoken alleen tijdens het draaien en verwijdert tijdelijke sensorhistorie bij afsluiten. Er is geen automatische upload. De ontvanger kan de CSV selecteren in OHPA Research / VFM en per Amber-model trainen.
+
+Optioneel: koppel de status van het verwarmingselement (`binary_sensor.openamber_verwarmingselement`). Wanneer gekoppeld, worden ook actieve of onbekende BUH-statussen uitgesloten van de VFM-referentie. Dit vervangt geen onafhankelijke vermogensmeting.

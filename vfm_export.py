@@ -23,6 +23,7 @@ SUGGESTIONS = {
     'return': 'cv_retourtemperatuur_tui',
     'defrost': 'defrost',
     'pump_pwm': 'pomp_p0_pwm',
+    'buh_active': 'verwarmingselement',
 }
 LABELS = {
     'frequency': 'Compressorfrequentie',
@@ -35,6 +36,7 @@ LABELS = {
     'flow': 'Debiet van fysieke flowmeter',
     'flow_counter': 'Cumulatief volume van fysieke flowmeter',
     'buh': 'Afzonderlijk gemeten vermogen van elektrische bijverwarming',
+    'buh_active': 'Gemelde status verwarmingselement (BUH)',
     'pump_pwm': 'Pomp P0 PWM',
 }
 
@@ -164,6 +166,9 @@ def main():
         cfg['buh_mode'] = ask_choice('Elektrische bijverwarming (none = afwezig, separate = apart gemeten)', ['none', 'separate'])
         if cfg['buh_mode'] == 'separate':
             cfg['mapping']['buh'] = pick_entity('buh', entities)
+        heater = pick_entity('buh_active', entities, optional=True)
+        if heater:
+            cfg['mapping']['buh_active'] = heater
         pump = pick_entity('pump_pwm', entities, optional=True)
         if pump:
             cfg['mapping']['pump_pwm'] = pump

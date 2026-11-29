@@ -92,3 +92,24 @@ def test_download_overlap_requires_confirmation(monkeypatch,tmp_path):
     with pytest.raises(HTTPException) as ex:e.download({"token":"token","confirmed":True})
     assert ex.value.status_code==409
     assert e.download({"token":"token","confirmed":True,"overlap_confirmed":True}).body==b"zip"
+
+def test_buh_status_is_suggested_and_optional():
+    rows=e.candidates([{"entity_id":"binary_sensor.openamber_verwarmingselement","name":"Heater","state":"on","unit":""}])
+    assert rows["buh_active"][0]["suggested"]
+    assert rows["buh_active"][0]["unit"]=="on/off"
+    assert all("buh_active" in roles for roles in e.PROFILES.values())
+    assert all("buh_active" not in roles for roles in e.REQUIRED.values())
+
+def test_buh_status_export_without_sensor_id(monkeypatch):
+    import io,zipfile
+    import numpy as np
+    monkeypatch.setattr(e.collector,"fetch_history",lambda *args:1)
+    monkeypatch.setattr(e.core,"aligned",lambda cfg,a,b:(np.array([a,a+60]),np.array([60.,b-a-60]),{"defrost":np.array([0.,1.]),"frequency":np.array([40.,40.]),"outside":np.array([2.,2.]),"buh_active":np.array([1.,np.nan])}))
+    cfg={**e.core.DEFAULT,"mapping":{k:{"entity":"binary_sensor.private_"+k,"unit":e.core.ROLES[k][1]} for k in ("defrost","frequency","outside","buh_active")},"model":"amber95"}
+    blob=e.build_package(cfg,["defrost"],24,None,"a"*32,1800000000)
+    with zipfile.ZipFile(io.BytesIO(blob)) as z:
+        import csv
+        rows=list(csv.DictReader(io.StringIO(z.read("defrost.csv").decode())))
+        assert rows[0]["buh_active"]=="1.0"
+        assert rows[1]["buh_active"]==""
+        assert b"binary_sensor.private" not in z.read("measurement-setup.json")
