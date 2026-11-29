@@ -2,6 +2,8 @@
 
 ## 0.4.10
 
+- Optional OpenAmber backup heater status (`binary_sensor.openamber_verwarmingselement`), automatic profile suggestion, live state and observed runtime/starts/coverage. Separate from electrical energy metering; VFM excludes active or unknown heater status when mapped.
+
 - Edit or delete intervention log entries, including timestamps; cancel editing or confirm deletion.
 - Reject duplicate timestamps and stale edits instead of silently overwriting other entries. Existing entries and measurement data preserved.
 

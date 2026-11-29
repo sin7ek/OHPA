@@ -1,4 +1,6 @@
 import os
+import tempfile
+os.environ.setdefault("DATA_DIR",tempfile.mkdtemp(prefix="ohpa-test-"))
 os.environ.setdefault("ADMIN_PASSWORD","test-password-123456789")
 import asyncio
 import pytest
