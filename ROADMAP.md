@@ -1,27 +1,35 @@
 # OHPA roadmap
 
-Status as of 2026-11-24. Priorities are proposals, not commitments or dates. See [working document](docs/WORKING.md) for actionable acceptance criteria. Release candidate v0.4.8 (previous release v0.4.7). Keep manual configuration, manufacturer independence and both distributions throughout.
+Updated 2026-11-29. Milestone names below are planning targets, not promised releases or dates. Concrete acceptance criteria live in the linked issues and [working document](docs/WORKING.md).
 
-| Milestone | Scope | Status |
+## Released and integrated
+
+- OHPA v0.4.10: Docker and native HA amd64/arm64 published successfully ([CI](https://github.com/sin7ek/OHPA/actions/runs/46275271297)); intervention edit/delete, optional BUH status, existing metered energy boundary preserved. Field verification pending.
+- Data Exporter v0.1.3: published. v0.1.4: PR #7 merged; pre-merge CI passed, post-merge publication and field verification pending. Seven research profiles, local preview/history/overlap, optional BUH status; no central upload.
+- Branding v0.4.8 integrated; superseded PR #1 closed without reverting current assets.
+
+## Prioritized backlog
+
+| Priority / target | Scope | Issue |
 |---|---|---|
-| v0.4.x | Room registry, descriptive dynamics, fan assistance, performance, shared app packaging | Implemented; HA app field test pending |
-| v0.4.8 | Visual identity, native HA artwork, shared light/dark theme and chart styling | Implemented in release candidate; CI and field validation pending |
-| v0.4.x stabilization | Supervisor/ARM validation, authentication tests, persistence, configuration UX, localization, docs, historical scan diagnostics | Next / P0 |
-| v0.5 | Room comparison graphs, occupied comfort, paired moisture/CO₂/fan analysis; optional room aggregation | Planned / P1 |
-| v0.6 | Dynamic dwelling and multi-zone model; directional weather and physically interpretable heat-loss modelling | Planned / P1 |
-| v0.7 | Controlled intervention analysis (stooklijn, emitter fans), energy/comfort comparisons, uncertainty | Planned / P2 |
-| v0.8 | HA integration exposing selected analytics as sensor entities, additional profiles including topology-aware multi-unit support | Planned / P2 |
-| v0.9 | Validation datasets, backup/retention/export, accessibility, translation, performance and deployment hardening | Planned |
-| v1.0 | Reproducible documented stable analytics with explicit scope and limitations | Target, no date |
+| P0 | Real HA/Docker install, upgrade, registry and persistence validation | [#8](../../issues/8) |
+| P0 | Release, ingress, storage and security test hardening | [#9](../../issues/9) |
+| P1 / Exporter 0.2.0 | Secure voluntary contribution receiver | [#10](../../issues/10) |
+| P1 | Research Inbox: quarantine, validate and accept/reject | [#11](../../issues/11) |
+| P1 | Independent multi-installation VFM validation | [#12](../../issues/12) |
+| P1 | Sensor discovery and multi-room export | [#13](../../issues/13) |
+| P1 | Defrost recovery and optional visual frost evidence | [#14](../../issues/14) |
+| v0.5 | Room comparison, comfort and ventilation | [#15](../../issues/15) |
+| v0.6 | Dynamic dwelling model and regression | [#16](../../issues/16) |
+| v0.7 | Controlled interventions and fan assistance | [#17](../../issues/17) |
+| v0.8 | HA analytics sensors and multi-unit support | [#18](../../issues/18) |
+| v0.9 | Validation, accessibility, retention, documentation | [#19](../../issues/19) |
+| v1.0 | Stable release acceptance gates | [#20](../../issues/20) |
 
-## Cross-cutting backlog
-- Secure optional external MCP for HA app only if a supported threat model/transport exists; add room analysis tools and capability documentation.
-- Independent flow comparison: reporting freshness, lag investigation and calibration provenance; no automatic calibration.
-- Better defrost recovery/counterfactual analysis, distinguishing observed loss from modeled lost production.
-- Capacity curve persistence and provenance; distinguish sizing from predictive model choice.
-- Integration profile evidence and field testing across manufacturers; no blanket compatibility claims.
+## Cross-cutting principles
+
+Local and read-only by default. Explicit consent for research contributions, no automatic uploads or control, no secret in distributed clients. Measured, estimated and unknown are distinct. Independent flow comparisons must show provenance and coverage; no automatic calibration. Optional external MCP for HA requires a supported threat model and transport. Capacity curves require provenance; sizing and prediction remain separate. Validate integration semantics and avoid blanket compatibility claims.
 
 ## Release gates
-Shared code and version; passing tests and image builds; real install/upgrade checks where relevant; no fabricated measurements; transparent coverage and uncertainty; avoid causal claims without suitable design. Prioritize safety and correctness over feature count.
 
-- v0.4.10: intervention log edit/delete and collision protection (PR validation pending).
+Passing tests and builds, published versioned images, real install/upgrade checks, explicit coverage and uncertainty, no fabricated measurements or unsupported causal conclusions. Track actual evidence, not just implementation. Separate OHPA and Data Exporter versions.

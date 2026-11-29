@@ -1,6 +1,6 @@
 # OHPA — living development document
 
-Updated 2026-11-24 · release candidate v0.4.8 (baseline v0.4.7) · [roadmap](../ROADMAP.md).
+Updated 2026-11-29 · OHPA v0.4.10 published · Data Exporter v0.1.4 merged, publication verification pending · [roadmap](../ROADMAP.md).
 Purpose: handoff between development sessions; update on each substantive change. Distinguish implemented, verified, proposed and blocked. No dates promised.
 
 ## Product principles
@@ -83,3 +83,10 @@ Confirmed canonical GitHub repository sin7ek/OHPA. Preserve old GHCR tags in CI;
 
 ## v0.4.10 intervention log
 Edit/delete existing entries via authenticated UI POST endpoints. Preserve schema, reject timestamp collisions and stale edits, confirm deletion, cancel editing. Test API validation and UI in both distributions. No measurement changes.
+
+## 2026-11-29 handoff — current release evidence
+- OHPA v0.4.10: PR #6 merged, full publish workflow 46275271297 successful for standalone and native HA amd64/arm64. Intervention CRUD, optional OpenAmber BUH status and associated tests passed. Real field verification remains open.
+- Exporter v0.1.3 published; v0.1.4 PR #7 merged after both workflows passed (46275356121 / 46275356081). Post-merge publish verification pending. No central upload or Research Inbox yet.
+- Original branding PR #1 closed as superseded: logo and palette assets match, newer guidelines/theme retained.
+- Backlog now tracked in issues #8–#20; roadmap links each item. P0 field validation and hardening, then #10/#11 receiver and inbox. Existing historical notes above describe prior states, not current release blockers.
+- No private identifiers in public datasets or issues. Do not mark implementation as validated without evidence.
