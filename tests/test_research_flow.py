@@ -43,3 +43,13 @@ class ResearchFlowTest(unittest.TestCase):
         core.save_config(cfg); setup=rf.configure(True,True)
         rows=rf.observations(cfg,300,1200,setup)
         self.assertEqual([r['minute_index'] for r in rows],[0,1,2,3,4,11,12,13,14])
+
+    def test_buh_status_vetoes_active_and_unknown(self):
+        cfg=copy.deepcopy(core.DEFAULT); cfg.update(model='amber95',buh_mode='separate',buh_thermal='inside')
+        for role,value in dict(frequency=45,outside=5,supply=35,**{'return':32},power=1100,defrost=0,heating=1,flow=1200,buh=0,buh_active=0).items():
+            m={'entity':'sensor.'+role,'attribute':'','unit':core.ROLES[role][1],'on_value':'on'};cfg['mapping'][role]=m
+            events=[(0,0),(600,1),(660,0),(1200,None),(1260,0)] if role=='buh_active' else [(0,value)]
+            core.add_series(core.series_id(role,m),events,0,1800)
+        core.save_config(cfg);setup=rf.configure(True,True)
+        rows=rf.observations(cfg,300,1800,setup)
+        self.assertEqual([r['minute_index'] for r in rows],[0,1,2,3,4,11,12,13,14,21,22,23,24])

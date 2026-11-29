@@ -1,6 +1,4 @@
 import os
-import tempfile
-os.environ.setdefault("DATA_DIR",tempfile.mkdtemp(prefix="ohpa-test-"))
 os.environ.setdefault("ADMIN_PASSWORD","test-password-123456789")
 import asyncio
 import pytest
@@ -30,3 +28,18 @@ def test_intervention_crud(monkeypatch,tmp_path):
     assert len(app.change_list())==2
     call(app.delete_change,{"original_time":t,"original_note":"corrected"})
     assert [r["note"] for r in app.change_list()]==["other"]
+
+def test_intervention_edit_time_and_validation(monkeypatch,tmp_path):
+    monkeypatch.setattr(core,"DATA",tmp_path)
+    core.init()
+    old="2026-11-25T10:00:00+01:00"; new="2026-11-25T10:30:00+01:00"
+    call(app.note,{"time":old,"note":"original"})
+    for bad in (""," "*10,"x"*1001,None):
+        with pytest.raises(HTTPException) as ex:
+            call(app.edit_change,{"original_time":old,"original_note":"original","time":new,"note":bad})
+        assert ex.value.status_code==400
+    call(app.edit_change,{"original_time":old,"original_note":"original","time":new,"note":"updated"})
+    assert app.change_list()==[{"t":new,"note":"updated"}]
+    with pytest.raises(HTTPException) as ex:
+        call(app.delete_change,{"original_time":old,"original_note":"original"})
+    assert ex.value.status_code==409

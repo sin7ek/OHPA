@@ -67,3 +67,16 @@ def test_unchanged_compressor_and_defrost():
     assert s['measurements']['frequency']['value']==55
     assert s['measurements']['defrost']['value']==0
     assert s['measurements']['defrost']['status']=='state_available'
+
+def test_reported_buh_active_vetoes_stale_zero_estimate():
+    cfg,states=setup()
+    states[-1]['last_updated']=core.iso(100)
+    cfg['mapping']['buh_active']={'entity':'binary_sensor.openamber_verwarmingselement','unit':'on/off'}
+    states.append({'entity_id':'binary_sensor.openamber_verwarmingselement','state':'on','last_updated':core.iso(100)})
+    s=live.snapshot(cfg,states,1000)
+    assert s['measurements']['buh_active']['value']==1
+    assert s['measurements']['buh_active']['status']=='state_available'
+    assert s['estimated_system_power_w'] is None
+    assert s['estimated_system_cop'] is None
+    states[-1]['state']='off'
+    assert live.snapshot(cfg,states,1000)['estimated_system_power_w']==1500

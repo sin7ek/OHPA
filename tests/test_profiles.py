@@ -15,3 +15,11 @@ def test_exact_prefix_and_text_state():
 def test_duo_rejected():
     import pytest
     with pytest.raises(ValueError):profiles.proposals('openquatt','openquatt',[],{},'quatt_duo')
+
+def test_openamber_backup_heater_status():
+    entities=[{'entity_id':'binary_sensor.openamber_verwarmingselement','unit':'','state':'on'}]
+    row=next(x for x in profiles.proposals('openamber','openamber',entities,{})['rows'] if x['role']=='buh_active')
+    assert row['status']=='ready'
+    assert row['candidates'][0]['entity']=='binary_sensor.openamber_verwarmingselement'
+    assert row['candidates'][0]['unit']=='on/off'
+    assert row['candidates'][0]['on_value']=='on'
