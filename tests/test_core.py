@@ -131,3 +131,17 @@ def test_weather_defrost_minutes_and_coverage(cfg):
     row=core.weather_defrost(cfg,0,3600)['bins'][0]
     assert row['defrost_minutes']==10
     assert row['defrost_thermal_coverage_pct']==100
+
+
+def test_buh_status_independent_of_power(cfg):
+    baseline(cfg)
+    add(cfg,'buh_active',[(0,0),(600,1),(1200,None),(1800,0)])
+    s=core.metrics(cfg,0,3600)
+    assert s['buh_active_minutes']==10
+    assert s['buh_active_starts']==1
+    assert s['buh_active_coverage_pct']==pytest.approx(83.33)
+    assert s['buh_active_pct_observed']==20
+    assert s['buh_kwh']==pytest.approx(0.4)
+    assert core.convert('on','on/off','buh_active')==1
+    assert core.convert('off','on/off','buh_active')==0
+    assert core.convert('unavailable','on/off','buh_active') is None

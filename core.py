@@ -23,6 +23,7 @@ ROLES={
  'reference_flow_counter':('Reference cumulative volume','L','expert',False,['L','m³']),
  'power':('Heat pump electrical input','W','basic',True,['W','kW']),
  'buh':('Separate backup heater electrical input','W','basic',False,['W','kW']),
+ 'buh_active':('Backup heater reported active','on/off','basic',False,['on/off']),
  'frequency':('Compressor frequency','Hz','basic',False,['Hz']),
  'defrost':('Defrost active','on/off','basic',False,['on/off']),
  'supply_target':('Supply water target','°C','expert',False,['°C','°F','K']),
@@ -106,7 +107,7 @@ def getmeta(k,default=None):
 def unit_norm(u):
     return str(u or '').strip().replace('³','3').replace('²','2').lower().replace(' ','')
 def convert(value,unit,role,on_value='on'):
-    if role in ('defrost','heating','wet','bathroom_fan','zone_presence'):
+    if role in ('defrost','heating','wet','bathroom_fan','zone_presence','buh_active'):
         if value is None or str(value).lower() in ('unknown','unavailable','none',''): return None
         return float(str(value).lower()==str(on_value).lower())
     try: x=float(value)
@@ -280,6 +281,11 @@ def metrics(cfg,a,b):
         comfort_band_c=0.5,
         comfort_mean_inside_c=avg(np.where(paired,v('inside'),np.nan)),
         comfort_mean_target_c=avg(np.where(paired,v('target'),np.nan)))
+    heater=v('buh_active'); heater_known=valid(heater); heater_on=heater==1
+    summary.update(buh_active_minutes=r(d[heater_on].sum()/60,2) if heater_known.any() else None,
+        buh_active_pct_observed=r(100*d[heater_on].sum()/d[heater_known].sum(),2) if heater_known.any() else None,
+        buh_active_starts=int(np.sum((heater[1:]==1)&(heater[:-1]==0))) if heater_known.any() else None,
+        buh_active_coverage_pct=cover(heater))
     summary['flow_comparison']=flow_comparison(t,d,x)
     if 'wind_direction' in x:
         direction=v('wind_direction');ok=valid(direction)

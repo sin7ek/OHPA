@@ -16,7 +16,7 @@ def snapshot(cfg,states,at=None):
         v=convert(raw,m['unit'],role,m.get('on_value','on'))
         # Slow/contextual states can remain unchanged for long periods. A timestamp
         # is the entity timestamp, not proof of an attribute's physical freshness.
-        contextual=role in ('inside','target','outside','weather_temperature','supply_target','humidity','dewpoint','air_pressure','frequency','defrost','buh','heating')
+        contextual=role in ('inside','target','outside','weather_temperature','supply_target','humidity','dewpoint','air_pressure','frequency','defrost','buh','heating','buh_active')
         status='missing' if v is None else 'state_available' if contextual else 'recent' if age is not None and age<=120 else 'age_unverified' if age is None else 'older_state'
         values[role]={'status':status,'value':v,'unit':m['unit'] if role in ('fan','eev') else ROLES[role][1],'timestamp':stamp,'age_seconds':round(age) if age is not None else None,'entity':m['entity']}
     def v(k):return values.get(k,{}).get('value')
@@ -40,7 +40,7 @@ def snapshot(cfg,states,at=None):
     # A valid but older explicit zero BUH state can support a labelled snapshot
     # estimate, never the strict synchronized KPI. Missing is not zero.
     estimate_power=estimate_cop=None
-    if mode=='separate' and v('buh')==0 and usable('power') and pel is None:
+    if mode=='separate' and v('buh')==0 and v('buh_active')!=1 and usable('power') and pel is None:
         estimate_power=v('power')
         if q is not None and estimate_power>0 and coherent(('supply','return','flow','power')):
             estimate_cop=q/estimate_power

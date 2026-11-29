@@ -9,6 +9,7 @@ PROFILES={
     "frequency": "compressor_frequentie",
     "pump_pwm": "pomp_p0_pwm",
     "defrost": "defrost",
+    "buh_active": "verwarmingselement",
     "supply_target": "huidig_setpoint",
     "thermal": "thermisch_vermogen",
     "evaporator": "verdampingstemperatuur_tp",

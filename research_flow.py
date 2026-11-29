@@ -58,6 +58,8 @@ def observations(cfg, a, b, setup, reference=True):
         if not all(k in x and np.isfinite(x[k][sl]).all() for k in keys): continue
         if not len(t[sl]) or not np.all(x['heating'][sl]==1) or not np.all(x['defrost'][sl]==0): continue
         if cfg['buh_mode']=='separate' and not np.all(x['buh'][sl]==0): continue
+        # Reported heater status is an additional veto, not a power measurement.
+        if 'buh_active' in mapping and ('buh_active' not in x or not np.all(x['buh_active'][sl]==0)): continue
         if np.min(x['frequency'][sl])<=0 or np.ptp(x['frequency'][sl])>3: continue
         if np.ptp(x['supply'][sl])>1 or np.ptp(x['return'][sl])>1: continue
         if 'pump_pwm' in x and (not np.isfinite(x['pump_pwm'][sl]).all() or np.ptp(x['pump_pwm'][sl])>3): continue
