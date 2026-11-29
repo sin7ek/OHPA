@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+- Detect the OpenAmber backup heater binary status and include it in the relevant research profiles.
+- VFM reference rows exclude active or unknown heater status when mapped, independently of metered power.
+- Preserve the existing VFM CSV schema; status is an additional selection criterion, not a power measurement.
+
 ## 0.1.3
 
 - Native HA icon/logo and branded web header using existing OHPA assets.

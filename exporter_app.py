@@ -18,16 +18,16 @@ REF = ("flow","flow_counter")
 WEATHER = ("humidity","dewpoint","wind","wind_direction","wind_gust","solar","rain_rate","air_pressure","weather_temperature")
 CIRCUIT = ("evaporator","condenser","discharge","suction","high_pressure","low_pressure","evap_sat","cond_sat","fan","eev")
 PUMP = ("pump_pwm","flow","flow_counter")
-CONTEXT = ("supply_target","thermal","buh","other_heat")
+CONTEXT = ("supply_target","thermal","buh","buh_active","other_heat")
 COMFORT = ("inside","target","zone_temperature","zone_humidity","co2_indoor")
 PROFILES = {
-    "vfm-reference": BASE + REF + ("pump_pwm","buh"),
+    "vfm-reference": BASE + REF + ("pump_pwm","buh","buh_active"),
     "defrost": BASE + REF + WEATHER + CIRCUIT + CONTEXT + ("pump_pwm",),
     "compressor": BASE + REF + WEATHER + CIRCUIT + CONTEXT + ("pump_pwm",),
     "pump-pwm": PUMP + BASE + CONTEXT,
     "heat-loss": ("inside","outside","heating","defrost","supply","return","power") + REF + WEATHER + CONTEXT,
     "intervention": BASE + REF + WEATHER + CONTEXT + ("pump_pwm","inside","target"),
-    "comfort": COMFORT + ("outside","heating","supply","return","supply_target"),
+    "comfort": COMFORT + ("outside","heating","supply","return","supply_target","buh_active"),
 }
 ROLES = sorted(set().union(*map(set,PROFILES.values())))
 REQUIRED = {
@@ -56,7 +56,7 @@ def detect_integrations(entities):
         groups={}
         for row in entities:
             eid=row["entity_id"].split(".",1)[-1]
-            for role in ("supply","return","outside","frequency","defrost","pump_pwm"):
+            for role in ("supply","return","outside","frequency","defrost","pump_pwm","buh_active"):
                 suffix=p.get(role)
                 if suffix and eid.endswith("_"+suffix):
                     prefix=eid[:-len(suffix)-1]
@@ -78,6 +78,7 @@ def candidates(entities):
             unit = "on/off" if binary and eid.startswith(("binary_sensor.","sensor.","input_boolean.","switch.")) else next((u for u in units if core.unit_norm(u)==core.unit_norm(e.get("unit"))),None)
             if not unit: continue
             match = any(eid.split(".",1)[1].endswith("_"+s) or eid.split(".",1)[1]==s for s in suffixes)
+            if role=="buh_active": match=match and eid.startswith("binary_sensor.")
             rows.append({"entity":eid,"name":e["name"],"unit":unit,"state":e["state"],"suggested":match})
         result[role] = sorted(rows,key=lambda r:(not r["suggested"],r["entity"]))
     return result
@@ -336,7 +337,7 @@ def download(payload:dict):
     global PREVIEW,PREVIEW_PERIOD
     with LOCK:
         if not PREVIEW or time.monotonic()>PREVIEW[1]:
-            PREVIEW=None
+            PREVIEW=None;PREVIEW_PERIOD=None
             raise HTTPException(410,"Preview expired; generate again")
         if not isinstance(payload.get("token"),str) or not secrets.compare_digest(payload["token"],PREVIEW[0]):
             raise HTTPException(404,"Preview not found")
