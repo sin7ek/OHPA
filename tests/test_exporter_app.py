@@ -79,3 +79,16 @@ def test_local_overlap(monkeypatch,tmp_path):
     assert len(e.overlapping(99,200,["defrost"]))==1
     assert not e.overlapping(100,200,["defrost"])
     assert not e.overlapping(0,100,["comfort"])
+
+
+def test_download_overlap_requires_confirmation(monkeypatch,tmp_path):
+    import time,pytest
+    from fastapi import HTTPException
+    monkeypatch.setattr(e,"DATA",tmp_path)
+    period={"start":0,"end":100,"profiles":["defrost"],"sha256":"x"}
+    e.record_download(period)
+    monkeypatch.setattr(e,"PREVIEW",("token",time.monotonic()+30,b"zip"))
+    monkeypatch.setattr(e,"PREVIEW_PERIOD",period)
+    with pytest.raises(HTTPException) as ex:e.download({"token":"token","confirmed":True})
+    assert ex.value.status_code==409
+    assert e.download({"token":"token","confirmed":True,"overlap_confirmed":True}).body==b"zip"

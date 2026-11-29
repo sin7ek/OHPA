@@ -333,7 +333,7 @@ def preview(payload:dict):
 
 @app.post("/api/download")
 def download(payload:dict):
-    global PREVIEW
+    global PREVIEW,PREVIEW_PERIOD
     with LOCK:
         if not PREVIEW or time.monotonic()>PREVIEW[1]:
             PREVIEW=None
