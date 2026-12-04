@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.11
+
+- Experimental cost analytics using an optional user-confirmed all-in HA electricity tariff sensor. Gross tariff-equivalent cost, weighted price, matched heat cost, BUH/defrost cost and coverage; negative prices supported. Not actual billed grid cost. Recorder-based prices only; direct market/contract adapters pending.
+
 ## 0.4.10
 
 - Optional OpenAmber backup heater status (`binary_sensor.openamber_verwarmingselement`), automatic profile suggestion, live state and observed runtime/starts/coverage. Separate from electrical energy metering; VFM excludes active or unknown heater status when mapped.
