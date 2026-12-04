@@ -21,6 +21,7 @@ ROLES={
  'flow_counter':('Cumulative water volume (alternative to flow)','L','basic',False,['L','m³']),
  'reference_flow':('Reference flow rate','L/h','expert',False,FLOW_UNITS),
  'reference_flow_counter':('Reference cumulative volume','L','expert',False,['L','m³']),
+ 'electricity_price':('Electricity tariff (confirmed all-in EUR/kWh)','EUR/kWh','basic',False,['EUR/kWh','ct/kWh','EUR/MWh','€/kWh','€/MWh']),
  'power':('Heat pump electrical input','W','basic',True,['W','kW']),
  'buh':('Separate backup heater electrical input','W','basic',False,['W','kW']),
  'buh_active':('Backup heater reported active','on/off','basic',False,['on/off']),
@@ -114,6 +115,11 @@ def convert(value,unit,role,on_value='on'):
     except (ValueError,TypeError):return None
     if not math.isfinite(x):return None
     u=unit_norm(unit)
+    if role=='electricity_price':
+        if u in ('eur/kwh','€/kwh'):return x
+        if u=='ct/kwh':return x/100
+        if u in ('eur/mwh','€/mwh'):return x/1000
+        return None
     if u=='°f':x=(x-32)*5/9
     elif u=='k':x-=273.15
     elif u=='kw':x*=1000
@@ -286,6 +292,12 @@ def metrics(cfg,a,b):
         buh_active_pct_observed=r(100*d[heater_on].sum()/d[heater_known].sum(),2) if heater_known.any() else None,
         buh_active_starts=int(np.sum((heater[1:]==1)&(heater[:-1]==0))) if heater_known.any() else None,
         buh_active_coverage_pct=cover(heater))
+    if 'electricity_price' in mapping(cfg):
+        import economics
+        tariff=v('electricity_price')
+        # Recorder state is a step observation, not an authoritative interval schedule.
+        summary.update(economics.summarize(d,tariff,pel,q_system,buh if mode=='separate' else nan,de))
+        summary['warnings'].append('Gross tariff-equivalent costs over co-observed intervals, not billed grid costs. Confirm tariff includes applicable variable taxes/fees; no PV/battery allocation. Recorder state changes are not authoritative delivery intervals.')
     summary['flow_comparison']=flow_comparison(t,d,x)
     if 'wind_direction' in x:
         direction=v('wind_direction');ok=valid(direction)
